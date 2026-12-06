@@ -713,7 +713,7 @@ namespace SchoolTunnel
             cardGrid.Children.Add(textStack);
 
             // Embedded URL Pill
-            var urlArea = new Grid { Margin = new Thickness(0, 8, 0, 0) };
+            var urlArea = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
             _urlPill = new Border
             {
                 Visibility = Visibility.Collapsed,
@@ -779,7 +779,6 @@ namespace SchoolTunnel
             _urlPill.MouseLeftButtonUp += (s, e) => CopyUrl();
             urlArea.Children.Add(_urlPill);
 
-            // Copied notification as overlay (doesn't affect layout)
             _copiedText = new TextBlock
             {
                 Visibility = Visibility.Collapsed,
@@ -787,11 +786,7 @@ namespace SchoolTunnel
                 FontSize = 11,
                 Foreground = new SolidColorBrush(Color.FromRgb(134, 239, 172)),
                 HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Top,
-                Margin = new Thickness(0, 40, 0, 0),  // positioned below pill
-                Background = new SolidColorBrush(Color.FromArgb(220, 6, 20, 36)),
-                Padding = new Thickness(10, 4, 10, 4),
-                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 8, ShadowDepth = 0, Opacity = 0.5 }
+                Margin = new Thickness(0, 4, 0, 0)
             };
             urlArea.Children.Add(_copiedText);
             Grid.SetRow(urlArea, 2);
@@ -1092,11 +1087,11 @@ namespace SchoolTunnel
             {
                 if (level == "ok" && (msg.Contains("URL tunnel") || msg.Contains("Aplikasi jalan")))
                 {
-                    ApplyState("active", "Tunnel Aktif", "E-Rapor SD Anda sudah terhubung");
+                    ApplyState("active", "Tunnel Aktif", "Akses E-Rapor SD Anda sudah terhubung");
                 }
                 else if (level == "info" && msg.Contains("Menghentikan"))
                 {
-                    ApplyState("stopping", "Menghentikan...", "Menutup tunnel dan memulihkan konfigursi...");
+                    ApplyState("stopping", "Menghentikan...", "Menutup tunnel dan memulihkan .env...");
                 }
                 else if (level == "ok" && msg.Contains("dipulihkan"))
                 {
