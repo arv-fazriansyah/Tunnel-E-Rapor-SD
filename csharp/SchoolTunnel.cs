@@ -497,8 +497,8 @@ namespace SchoolTunnel
         public MainWindow()
         {
             Title = "Tunnel E-Rapor SD";
-            Width = 436;
-            Height = 556;
+            Width = 360;
+            Height = 448;
             ResizeMode = ResizeMode.CanMinimize;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Background = new SolidColorBrush(Color.FromRgb(6, 13, 36));
@@ -555,8 +555,8 @@ namespace SchoolTunnel
                 new Point(0.5, 1)
             );
 
-            // Ambient glowing background layer
-            var bgCanvas = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
+            // Ambient glowing background layer (auto-scaled to window size)
+            var bgCanvas = new Canvas { Width = 420, Height = 520, IsHitTestVisible = false, ClipToBounds = true };
             var topGlow = new Ellipse
             {
                 Width = 310, Height = 250,
@@ -605,20 +605,20 @@ namespace SchoolTunnel
             };
             bgCanvas.Children.Add(rightBracket);
 
-            root.Children.Add(bgCanvas);
+            root.Children.Add(new Viewbox { Child = bgCanvas, Stretch = Stretch.Fill, IsHitTestVisible = false });
 
             // Foreground layout
-            var mainStack = new StackPanel { Margin = new Thickness(24, 24, 24, 20) };
+            var mainStack = new StackPanel { Margin = new Thickness(20, 16, 20, 14) };
 
             // ===== HEADER =====
-            var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 0, 26) };
-            header.Children.Add(BuildShieldLogo());
+            var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, 0, 16) };
+            header.Children.Add(new Viewbox { Width = 48, Height = 50, Child = BuildShieldLogo() });
 
             header.Children.Add(new Border
             {
-                Width = 1, Height = 54,
+                Width = 1, Height = 42,
                 Background = new SolidColorBrush(Color.FromArgb(150, 71, 105, 168)),
-                Margin = new Thickness(16, 4, 16, 4)
+                Margin = new Thickness(12, 2, 12, 2)
             });
 
             var titleStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -626,13 +626,13 @@ namespace SchoolTunnel
             titleRow.Children.Add(new TextBlock
             {
                 Text = "Tunnel ",
-                FontSize = 23, FontWeight = FontWeights.Bold,
+                FontSize = 19, FontWeight = FontWeights.Bold,
                 Foreground = new SolidColorBrush(Color.FromRgb(248, 250, 252))
             });
             titleRow.Children.Add(new TextBlock
             {
                 Text = "E-Rapor SD",
-                FontSize = 23, FontWeight = FontWeights.Bold,
+                FontSize = 19, FontWeight = FontWeights.Bold,
                 Foreground = new SolidColorBrush(Color.FromRgb(56, 189, 248))
             });
             titleStack.Children.Add(titleRow);
@@ -640,16 +640,16 @@ namespace SchoolTunnel
             var verPill = new Border
             {
                 HorizontalAlignment = HorizontalAlignment.Left,
-                Margin = new Thickness(0, 6, 0, 0),
-                Padding = new Thickness(12, 3, 12, 3),
-                CornerRadius = new CornerRadius(11),
+                Margin = new Thickness(0, 4, 0, 0),
+                Padding = new Thickness(10, 2, 10, 2),
+                CornerRadius = new CornerRadius(9),
                 Background = new SolidColorBrush(Color.FromArgb(230, 18, 34, 72)),
                 BorderBrush = new SolidColorBrush(Color.FromArgb(180, 56, 88, 148)),
                 BorderThickness = new Thickness(1),
                 Child = new TextBlock
                 {
                     Text = "v1.0.0",
-                    FontSize = 11.5,
+                    FontSize = 10.5,
                     Foreground = new SolidColorBrush(Color.FromRgb(203, 213, 225))
                 }
             };
@@ -658,13 +658,13 @@ namespace SchoolTunnel
             mainStack.Children.Add(header);
 
             // ===== STATUS CARD =====
-            var cardWrapper = new Grid { Margin = new Thickness(0, 8, 0, 24) };
+            var cardWrapper = new Grid { Margin = new Thickness(0, 6, 0, 16) };
             _statusCard = new Border
             {
-                Height = 212,
-                CornerRadius = new CornerRadius(16),
-                BorderThickness = new Thickness(1.6),
-                Padding = new Thickness(20, 22, 20, 18)
+                Height = 176,
+                CornerRadius = new CornerRadius(14),
+                BorderThickness = new Thickness(1.5),
+                Padding = new Thickness(16, 16, 16, 14)
             };
 
             var cardGrid = new Grid();
@@ -673,9 +673,9 @@ namespace SchoolTunnel
             cardGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             // Flanking fading lines row
-            var lineGrid = new Grid { Margin = new Thickness(4, 22, 4, 0), VerticalAlignment = VerticalAlignment.Top };
+            var lineGrid = new Grid { Margin = new Thickness(4, 16, 4, 0), VerticalAlignment = VerticalAlignment.Top };
             lineGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            lineGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(82) });
+            lineGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(72) });
             lineGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
             _lineLeft = new Line { X1 = 0, Y1 = 0, X2 = 120, Y2 = 0, Stretch = Stretch.Fill, StrokeThickness = 1.2 };
@@ -692,20 +692,20 @@ namespace SchoolTunnel
             {
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 38, 0, 0)
+                Margin = new Thickness(0, 32, 0, 0)
             };
             _statusTitle = new TextBlock
             {
-                FontSize = 23, FontWeight = FontWeights.Bold,
+                FontSize = 20, FontWeight = FontWeights.Bold,
                 Foreground = new SolidColorBrush(Color.FromRgb(248, 250, 252)),
                 HorizontalAlignment = HorizontalAlignment.Center
             };
             _statusSub = new TextBlock
             {
-                FontSize = 13,
+                FontSize = 12,
                 Foreground = new SolidColorBrush(Color.FromRgb(186, 200, 222)),
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 6, 0, 0)
+                Margin = new Thickness(0, 4, 0, 0)
             };
             textStack.Children.Add(_statusTitle);
             textStack.Children.Add(_statusSub);
@@ -713,15 +713,15 @@ namespace SchoolTunnel
             cardGrid.Children.Add(textStack);
 
             // Embedded URL Pill
-            var urlArea = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
+            var urlArea = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
             _urlPill = new Border
             {
                 Visibility = Visibility.Collapsed,
-                CornerRadius = new CornerRadius(12),
+                CornerRadius = new CornerRadius(10),
                 Background = new SolidColorBrush(Color.FromArgb(245, 6, 20, 36)),
                 BorderBrush = new SolidColorBrush(Color.FromArgb(220, 28, 78, 96)),
                 BorderThickness = new Thickness(1),
-                Padding = new Thickness(14, 10, 12, 10),
+                Padding = new Thickness(10, 7, 10, 7),
                 Cursor = Cursors.Hand
             };
             var urlGrid = new Grid();
@@ -743,7 +743,7 @@ namespace SchoolTunnel
 
             _urlText = new TextBlock
             {
-                FontSize = 11.5,
+                FontSize = 10.5,
                 Foreground = new SolidColorBrush(Color.FromRgb(103, 232, 249)),
                 VerticalAlignment = VerticalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis
@@ -798,7 +798,7 @@ namespace SchoolTunnel
             // Floating Status Icon Container
             _statusIconContainer = new Grid
             {
-                Width = 56, Height = 56,
+                Width = 48, Height = 48,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Top
             };
@@ -808,11 +808,11 @@ namespace SchoolTunnel
             // ===== ACTION BUTTON =====
             _actionBtn = new Button
             {
-                Height = 56,
+                Height = 46,
                 BorderThickness = new Thickness(0),
                 Background = Brushes.Transparent,
                 Cursor = Cursors.Hand,
-                Margin = new Thickness(0, 2, 0, 22)
+                Margin = new Thickness(0, 0, 0, 14)
             };
             var tpl = new ControlTemplate(typeof(Button));
             var fef = new FrameworkElementFactory(typeof(ContentPresenter));
@@ -822,8 +822,8 @@ namespace SchoolTunnel
 
             _btnChrome = new Border
             {
-                Height = 56,
-                CornerRadius = new CornerRadius(28),
+                Height = 46,
+                CornerRadius = new CornerRadius(23),
                 BorderThickness = new Thickness(1.2)
             };
             var btnContent = new StackPanel
@@ -835,13 +835,13 @@ namespace SchoolTunnel
             _btnIcon = new System.Windows.Shapes.Path
             {
                 Fill = Brushes.White,
-                Width = 14, Height = 14,
+                Width = 12, Height = 12,
                 Stretch = Stretch.Uniform,
-                Margin = new Thickness(0, 0, 12, 0)
+                Margin = new Thickness(0, 0, 10, 0)
             };
             _btnLabel = new TextBlock
             {
-                FontSize = 16, FontWeight = FontWeights.Bold,
+                FontSize = 14.5, FontWeight = FontWeights.Bold,
                 Foreground = Brushes.White,
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -891,7 +891,7 @@ namespace SchoolTunnel
             emailStack.Children.Add(new TextBlock
             {
                 Text = "arvib@fazriansyah.eu.org",
-                FontSize = 12,
+                FontSize = 11,
                 Foreground = new SolidColorBrush(Color.FromRgb(203, 213, 225))
             });
             Grid.SetColumn(emailStack, 1);
@@ -996,7 +996,7 @@ namespace SchoolTunnel
 
             // Update center icon
             _statusIconContainer.Children.Clear();
-            _statusIconContainer.Margin = new Thickness(0, isActive ? -26 : 16, 0, 0);
+            _statusIconContainer.Margin = new Thickness(0, isActive ? -22 : 12, 0, 0);
 
             if (isActive)
             {
@@ -1005,13 +1005,13 @@ namespace SchoolTunnel
                     Fill = new SolidColorBrush(Color.FromRgb(22, 163, 74)),
                     Stroke = new SolidColorBrush(Color.FromRgb(134, 239, 172)),
                     StrokeThickness = 2,
-                    Effect = new DropShadowEffect { Color = Color.FromRgb(34, 197, 94), BlurRadius = 20, ShadowDepth = 0, Opacity = 0.85 }
+                    Effect = new DropShadowEffect { Color = Color.FromRgb(34, 197, 94), BlurRadius = 18, ShadowDepth = 0, Opacity = 0.85 }
                 });
                 _statusIconContainer.Children.Add(new System.Windows.Shapes.Path
                 {
-                    Data = Geometry.Parse("M 17,28 L 25,36 L 39,20"),
+                    Data = Geometry.Parse("M 14,24 L 21,31 L 34,17"),
                     Stroke = Brushes.White,
-                    StrokeThickness = 4.2,
+                    StrokeThickness = 3.8,
                     StrokeStartLineCap = PenLineCap.Round,
                     StrokeEndLineCap = PenLineCap.Round,
                     StrokeLineJoin = PenLineJoin.Round
@@ -1024,13 +1024,13 @@ namespace SchoolTunnel
                     Fill = new SolidColorBrush(Color.FromArgb(235, 18, 38, 78)),
                     Stroke = new SolidColorBrush(borderCol),
                     StrokeThickness = 2,
-                    Effect = new DropShadowEffect { Color = borderCol, BlurRadius = 14, ShadowDepth = 0, Opacity = 0.45 }
+                    Effect = new DropShadowEffect { Color = borderCol, BlurRadius = 12, ShadowDepth = 0, Opacity = 0.45 }
                 });
                 _statusIconContainer.Children.Add(new System.Windows.Shapes.Path
                 {
-                    Data = Geometry.Parse("M 28,15 L 28,27 M 20.5,19.5 A 10.5,10.5 0 1 0 35.5,19.5"),
+                    Data = Geometry.Parse("M 24,13 L 24,23 M 17.5,17 A 9,9 0 1 0 30.5,17"),
                     Stroke = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
-                    StrokeThickness = 2.6,
+                    StrokeThickness = 2.4,
                     StrokeStartLineCap = PenLineCap.Round,
                     StrokeEndLineCap = PenLineCap.Round
                 });
