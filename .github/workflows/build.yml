@@ -34,7 +34,13 @@ jobs:
       - name: Build executable
         run: |
           $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          $out = "dist\Tunnel E-Rapor SD.exe"
+          $outDir = "dist"
+          $out = "$outDir\Tunnel E-Rapor SD.exe"
+          
+          # Ensure output directory exists
+          if (-not (Test-Path $outDir)) {
+            New-Item -ItemType Directory -Path $outDir | Out-Null
+          }
           
           & $csc /nologo /target:winexe /optimize+ /platform:anycpu `
             "/out:$out" `
