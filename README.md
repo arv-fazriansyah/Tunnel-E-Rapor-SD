@@ -1,6 +1,6 @@
 # Tunnel E-Rapor SD
 
-Aplikasi desktop Windows portable single-file `.exe` untuk mengelola **Cloudflare Quick Tunnel** + **PHP server (CodeIgniter 4)** bagi aplikasi **E-Rapor SD**.
+Cara online kan erapor dengan cloudflare dengan Aplikasi desktop Windows portable single-file `.exe` dapat mengelola **Cloudflare Quick Tunnel** + **PHP server (CodeIgniter 4)** bagi aplikasi **E-Rapor SD**.
 
 Mengotomatisasi start/stop tunnel, update `.env` `app.baseURL`, serta pemulihan `.env` secara byte-identik saat tunnel dihentikan.
 
