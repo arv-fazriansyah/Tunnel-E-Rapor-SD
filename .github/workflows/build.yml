@@ -3,7 +3,10 @@ name: Build and Release
 on:
   push:
     branches: [main]
-    # Skip release creation for docs-only changes
+    # Release only on tag push (e.g., git tag v1.3.0 && git push --tags)
+    tags:
+      - 'v*'
+    # Skip build for docs-only commits (path filters are not evaluated for tag pushes)
     paths-ignore:
       - 'README.md'
       - 'screenshots/**'
@@ -11,10 +14,6 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-  # Release only on tag push (e.g., git tag v1.3.0 && git push --tags)
-  push:
-    tags:
-      - 'v*'
 
 permissions:
   contents: write
