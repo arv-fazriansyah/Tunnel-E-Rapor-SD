@@ -8,11 +8,11 @@ Mengotomatisasi start/stop tunnel, update `.env` `app.baseURL`, serta pemulihan 
 
 ### 📸 Screenshot
 
-**Siap (Ready State)** — Window compact 360×448 dengan UI Dark-Navy modern
+| Start (Siap) | Tunnel Aktif |
+|:---:|:---:|
+| ![Start](screenshots/start.png) | ![Tunnel Aktif](screenshots/tunel%20aktif.png) |
 
-![Ready State](screenshots/ready-state.png)
-
-*Tunnel Aktif: badge hijau + checklist + URL pill muncul setelah klik "Mulai Tunnel"*
+*Window compact 360×448 dengan UI Dark-Navy modern*
 
 ---
 
