@@ -1,0 +1,7 @@
+﻿dist/
+build/
+*.exe
+*.gz
+tunnel-state/
+__pycache__/
+*.spec
