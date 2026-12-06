@@ -1087,11 +1087,11 @@ namespace SchoolTunnel
             {
                 if (level == "ok" && (msg.Contains("URL tunnel") || msg.Contains("Aplikasi jalan")))
                 {
-                    ApplyState("active", "Tunnel Aktif", "Akses E-Rapor SD Anda sudah terhubung");
+                    ApplyState("active", "Tunnel Aktif", "E-Rapor SD Anda sudah terhubung");
                 }
                 else if (level == "info" && msg.Contains("Menghentikan"))
                 {
-                    ApplyState("stopping", "Menghentikan...", "Menutup tunnel dan memulihkan .env...");
+                    ApplyState("stopping", "Menghentikan...", "Menutup tunnel dan memulihkan konfigursi...");
                 }
                 else if (level == "ok" && msg.Contains("dipulihkan"))
                 {
