@@ -9,8 +9,8 @@ Aplikasi desktop Windows portable single-file `.exe` berbasis **C# WPF (.NET Fra
 
 | Fitur | Detail |
 |-------|--------|
-| **Single `.exe` Ringan** | ~18,02 MB (`18.898.432` bytes), tidak butuh install Python, cloudflared, atau runtime tambahan di Windows 10/11 |
-| **Bundled `cloudflared.exe.gz`** | Dikompresi GZip (~18,8 MB dari 53 MB) sebagai embedded resource → diekstrak ke `%TEMP%\SchoolTunnel\cloudflared.exe` saat runtime |
+| **Single `.exe` Ringan** | ~13,25 MB (`13.897.728` bytes), tidak butuh install Python, cloudflared, atau runtime tambahan di Windows 10/11 |
+| **Bundled `cloudflared.exe.lzma`** | Dikompresi LZMA (~13,18 MB dari 53 MB) sebagai embedded resource → diekstrak ke `%TEMP%\SchoolTunnel\cloudflared.exe` saat runtime via `LzmaDecoder.cs` |
 | **Auto-detect path** | Cari instalasi e-rapor di folder exe, parent folder, `C:\` (folder mengandung `erapor`/`e-rapor`/`rapor`/`e_rapor`), `C:\e-rapor`, `C:\Program Files\e-rapor`, `C:\xampp\htdocs\e-rapor`, `C:\laragon\www\e-rapor` |
 | **Byte-identical `.env` restore** | Backup penuh `.env` (`tunnel-state\.env.bak`) + fallback `env-baseurl-line.orig` |
 | **Async stream draining** | `BeginOutputReadLine()` & `BeginErrorReadLine()` pada `cloudflared.exe` dan `php.exe` mencegah pipe buffer (4 KB) deadlock |
@@ -25,7 +25,7 @@ Aplikasi desktop Windows portable single-file `.exe` berbasis **C# WPF (.NET Fra
 dist\Tunnel E-Rapor SD.exe (C# WPF, .NET Framework 4.8)
 ├── csharp\SchoolTunnel.cs
 │   ├── TunnelManager class
-│   │   ├── ExtractCloudflared() → dekompresi cloudflared.exe.gz ke %TEMP%\SchoolTunnel\
+│   │   ├── ExtractCloudflared() → dekompresi cloudflared.exe.lzma ke %TEMP%\SchoolTunnel\ via LzmaHelper
 │   │   ├── StartAll() → StartTunnel() + WriteEnvBaseUrl() + StartPhp()
 │   │   ├── StopAll() → StopTunnel() + StopPhp() + RestoreEnv()
 │   │   └── FindEraporRoot() → auto-detect folder php\ & wwwroot\
@@ -35,8 +35,9 @@ dist\Tunnel E-Rapor SD.exe (C# WPF, .NET Framework 4.8)
 │   │   ├── OnLog() / OnToggleClick() / CopyUrl()
 │   │   └── EnableDarkTitleBar() (dwmapi.dll)
 │   └── Program.Main() → single-instance lock port 47231
+├── csharp\LzmaDecoder.cs (decoder LZMA1 murni C#)
 └── Embedded Resources
-    ├── cloudflared.exe.gz (~18,8 MB)
+    ├── cloudflared.exe.lzma (~13,18 MB)
     ├── ico\app.ico (16, 24, 32, 48, 64, 128 px)
     └── csharp\app.manifest (PerMonitorV2 DPI awareness)
 ```
@@ -72,11 +73,11 @@ dist\Tunnel E-Rapor SD.exe (C# WPF, .NET Framework 4.8)
 
 ### Prerequisites
 - Windows 10 / 11 (`.NET Framework 4.8` & `csc.exe` sudah tersedia bawaan di `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\`).
-- Python + Pillow hanya diperlukan bila ingin men-generate ulang `ico\app.ico` atau `csharp\cloudflared.exe.gz`.
+- Python + Pillow hanya diperlukan bila ingin men-generate ulang `ico\app.ico` atau `csharp\cloudflared.exe.lzma`.
 
-### Compress `cloudflared.exe` (jika `cloudflared.exe` diperbarui)
+### Compress `cloudflared.exe` dengan LZMA (jika `cloudflared.exe` diperbarui)
 ```powershell
-python -c "import gzip, shutil; f=open('cloudflared.exe','rb'); o=gzip.open('csharp/cloudflared.exe.gz','wb',compresslevel=9); shutil.copyfileobj(f,o); f.close(); o.close()"
+python -c "import lzma, struct; d=open('cloudflared.exe','rb').read(); c=bytearray(lzma.compress(d,format=lzma.FORMAT_ALONE,preset=9)); c[5:13]=struct.pack('<Q',len(d)); open('csharp/cloudflared.exe.lzma','wb').write(c)"
 ```
 
 ### Build Command (PowerShell)
@@ -86,16 +87,17 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
   "/out:C:\newappraporsd2025\dist\Tunnel E-Rapor SD.exe" `
   /win32icon:C:\newappraporsd2025\ico\app.ico `
   /win32manifest:C:\newappraporsd2025\csharp\app.manifest `
-  /resource:C:\newappraporsd2025\csharp\cloudflared.exe.gz,cloudflared.exe.gz `
+  /resource:C:\newappraporsd2025\csharp\cloudflared.exe.lzma,cloudflared.exe.lzma `
   /r:C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\PresentationFramework.dll `
   /r:C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\PresentationCore.dll `
   /r:C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\WindowsBase.dll `
   /r:C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Xaml.dll `
-  C:\newappraporsd2025\csharp\SchoolTunnel.cs
+  C:\newappraporsd2025\csharp\SchoolTunnel.cs `
+  C:\newappraporsd2025\csharp\LzmaDecoder.cs
 ```
 
 ### Output
-- `C:\newappraporsd2025\dist\Tunnel E-Rapor SD.exe` (~18,02 MB)
+- `C:\newappraporsd2025\dist\Tunnel E-Rapor SD.exe` (~13,25 MB)
 
 ---
 
@@ -128,13 +130,14 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
 C:\newappraporsd2025\
 ├── csharp\
 │   ├── SchoolTunnel.cs       # Source utama C# WPF (.NET 4.8)
+│   ├── LzmaDecoder.cs        # Decoder LZMA1 murni C# untuk resource cloudflared
 │   ├── app.manifest          # Manifest PerMonitorV2 DPI awareness
-│   └── cloudflared.exe.gz    # cloudflared terkompresi untuk embedded resource
+│   └── cloudflared.exe.lzma  # cloudflared terkompresi LZMA untuk embedded resource
 ├── ico\
 │   ├── app.ico               # Multi-size icon (16, 24, 32, 48, 64, 128 px)
 │   └── logo128.ico           # Sumber logo 128×128
 ├── dist\
-│   └── Tunnel E-Rapor SD.exe # Executable final (~18,02 MB)
+│   └── Tunnel E-Rapor SD.exe # Executable final (~13,25 MB)
 ├── school_tunnel.py          # Source versi Python (legacy)
 ├── cloudflared.exe           # Binary cloudflared asli
 └── dokumentasi.md            # File dokumentasi ini
@@ -146,6 +149,7 @@ C:\newappraporsd2025\
 
 | Versi | Tanggal | Perubahan |
 |-------|---------|-----------|
+| 1.2.0 | 2026-12-06 | Kompresi LZMA (`LzmaDecoder.cs` + `cloudflared.exe.lzma`) menurunkan ukuran `.exe` menjadi ~13,25 MB |
 | 1.1.0 | 2026-12-06 | Migrasi ke C# WPF (.NET 4.8) ukuran ~18,02 MB, UI dark-navy futuristik sesuai desain, `PerMonitorV2` HiDPI, multi-size `app.ico`, async pipe draining untuk `cloudflared` & `php`, rename ke `Tunnel E-Rapor SD.exe` |
 | 1.0.0 | 2026-12-06 | Initial release (Python + CustomTkinter/PyInstaller): auto-detect, start/stop, `.env` restore, single-instance lock |
 

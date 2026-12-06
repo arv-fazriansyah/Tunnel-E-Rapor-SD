@@ -87,7 +87,7 @@ namespace SchoolTunnel
         private void ExtractCloudflared()
         {
             var asm = Assembly.GetExecutingAssembly();
-            using (var stream = asm.GetManifestResourceStream("cloudflared.exe.gz"))
+            using (var stream = asm.GetManifestResourceStream("cloudflared.exe.lzma"))
             {
                 if (stream == null)
                 {
@@ -95,16 +95,16 @@ namespace SchoolTunnel
                     if (File.Exists(local)) CloudflaredExe = local;
                     return;
                 }
-                using (var gz = new GZipStream(stream, CompressionMode.Decompress))
-                using (var ms = new MemoryStream())
+                byte[] header = new byte[13];
+                if (stream.Read(header, 0, 13) == 13)
                 {
-                    gz.CopyTo(ms);
-                    byte[] bytes = ms.ToArray();
-                    if (!File.Exists(CloudflaredExe) || new FileInfo(CloudflaredExe).Length != bytes.Length)
-                    {
-                        File.WriteAllBytes(CloudflaredExe, bytes);
-                    }
+                    long expectedSize = BitConverter.ToInt64(header, 5);
+                    if (File.Exists(CloudflaredExe) && new FileInfo(CloudflaredExe).Length == expectedSize)
+                        return;
                 }
+                stream.Position = 0;
+                byte[] bytes = LzmaHelper.Decompress(stream);
+                File.WriteAllBytes(CloudflaredExe, bytes);
             }
         }
 
