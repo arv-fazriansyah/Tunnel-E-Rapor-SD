@@ -6,6 +6,16 @@ Mengotomatisasi start/stop tunnel, update `.env` `app.baseURL`, serta pemulihan 
 
 ---
 
+### 📸 Screenshot
+
+| Siap (Ready) | Tunnel Aktif |
+|:---:|:---:|
+| ![Ready State](screenshots/ready-state.png) | ![Active State](screenshots/active-state.png) |
+
+*Window compact 360×448 dengan UI Dark-Navy modern*
+
+---
+
 ## ✨ Fitur Utama
 
 | Fitur | Detail |
