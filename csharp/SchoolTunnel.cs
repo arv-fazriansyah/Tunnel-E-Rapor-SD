@@ -994,9 +994,10 @@ namespace SchoolTunnel
             _lineLeft.Stroke = new LinearGradientBrush(Color.FromArgb(0, lineCol.R, lineCol.G, lineCol.B), lineCol, 0);
             _lineRight.Stroke = new LinearGradientBrush(lineCol, Color.FromArgb(0, lineCol.R, lineCol.G, lineCol.B), 0);
 
-            // Update center icon
+            // Update center icon. Margin is state-independent on purpose: a different
+            // offset per state made the badge jump 34px up when the tunnel became active.
             _statusIconContainer.Children.Clear();
-            _statusIconContainer.Margin = new Thickness(0, isActive ? -22 : 12, 0, 0);
+            _statusIconContainer.Margin = new Thickness(0, 12, 0, 0);
 
             if (isActive)
             {
