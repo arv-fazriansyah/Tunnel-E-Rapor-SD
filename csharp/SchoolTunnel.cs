@@ -477,6 +477,12 @@ namespace SchoolTunnel
         private readonly TunnelManager _manager;
         private string _state = "ready"; // ready | connecting | active | stopping | error
         private bool _copiedVisible = false;
+        private int _copyToken = 0;        // invalidates pending "copied" restore callbacks
+        private string _subText = string.Empty; // subtitle of the current state
+
+        private const string CopiedNotice = "✓ URL disalin ke clipboard";
+        private static readonly SolidColorBrush SubBrush = new SolidColorBrush(Color.FromRgb(186, 200, 222));
+        private static readonly SolidColorBrush CopiedBrush = new SolidColorBrush(Color.FromRgb(134, 239, 172));
 
         // UI Elements updated on state transitions
         private Ellipse _shieldBadgeBg;
@@ -488,7 +494,6 @@ namespace SchoolTunnel
         private TextBlock _statusSub;
         private Border _urlPill;
         private TextBlock _urlText;
-        private TextBlock _copiedText;
         private Button _actionBtn;
         private Border _btnChrome;
         private System.Windows.Shapes.Path _btnIcon;
@@ -703,7 +708,7 @@ namespace SchoolTunnel
             _statusSub = new TextBlock
             {
                 FontSize = 12,
-                Foreground = new SolidColorBrush(Color.FromRgb(186, 200, 222)),
+                Foreground = SubBrush,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 4, 0, 0)
             };
@@ -779,16 +784,6 @@ namespace SchoolTunnel
             _urlPill.MouseLeftButtonUp += (s, e) => CopyUrl();
             urlArea.Children.Add(_urlPill);
 
-            _copiedText = new TextBlock
-            {
-                Visibility = Visibility.Collapsed,
-                Text = "✓ URL disalin ke clipboard",
-                FontSize = 11,
-                Foreground = new SolidColorBrush(Color.FromRgb(134, 239, 172)),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 4, 0, 0)
-            };
-            urlArea.Children.Add(_copiedText);
             Grid.SetRow(urlArea, 2);
             cardGrid.Children.Add(urlArea);
 
@@ -945,9 +940,17 @@ namespace SchoolTunnel
 
         private void ApplyState(string state, string title, string sub)
         {
+            // Leaving a state cancels any pending "URL disalin" notice.
+            if (state != _state)
+            {
+                _copiedVisible = false;
+                _copyToken++;
+            }
+
             _state = state;
+            _subText = sub;
             _statusTitle.Text = title;
-            _statusSub.Text = sub;
+            ShowSubtitle();
 
             bool isActive = state == "active";
             bool isWarn = state == "connecting" || state == "stopping";
@@ -1042,12 +1045,10 @@ namespace SchoolTunnel
             {
                 _urlText.Text = _manager.TunnelUrl;
                 _urlPill.Visibility = Visibility.Visible;
-                _copiedText.Visibility = _copiedVisible ? Visibility.Visible : Visibility.Collapsed;
             }
             else
             {
                 _urlPill.Visibility = Visibility.Collapsed;
-                _copiedText.Visibility = Visibility.Collapsed;
             }
 
             // Action button style
@@ -1096,7 +1097,6 @@ namespace SchoolTunnel
                 }
                 else if (level == "ok" && msg.Contains("dipulihkan"))
                 {
-                    _copiedVisible = false;
                     ApplyState("ready", "Siap", "Klik tombol untuk memulai tunnel");
                 }
                 else if (level == "error")
@@ -1134,13 +1134,28 @@ namespace SchoolTunnel
         {
             if (string.IsNullOrEmpty(_manager.TunnelUrl)) return;
             Clipboard.SetText(_manager.TunnelUrl);
+
             _copiedVisible = true;
-            _copiedText.Visibility = Visibility.Visible;
+            ShowSubtitle();
+
+            // Restore the normal subtitle later, unless another copy or a state
+            // change happened in the meantime (token guard).
+            int token = ++_copyToken;
             Task.Delay(2000).ContinueWith(_ => Dispatcher.BeginInvoke(new Action(() =>
             {
+                if (token != _copyToken) return;
                 _copiedVisible = false;
-                _copiedText.Visibility = Visibility.Collapsed;
+                ShowSubtitle();
             })));
+        }
+
+        // Shows the subtitle of the current state, or the "URL disalin" notice
+        // in its place while the copy confirmation is active.
+        private void ShowSubtitle()
+        {
+            bool copied = _copiedVisible && _state == "active";
+            _statusSub.Text = copied ? CopiedNotice : _subText;
+            _statusSub.Foreground = copied ? CopiedBrush : SubBrush;
         }
 
         private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)
