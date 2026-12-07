@@ -653,7 +653,7 @@ namespace SchoolTunnel
                 BorderThickness = new Thickness(1),
                 Child = new TextBlock
                 {
-                    Text = "v1.0.0",
+                    Text = "v1.4.0",
                     FontSize = 10.5,
                     Foreground = new SolidColorBrush(Color.FromRgb(203, 213, 225))
                 }

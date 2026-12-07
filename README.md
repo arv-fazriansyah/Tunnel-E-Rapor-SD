@@ -204,6 +204,7 @@ Tunnel E-Rapor SD.exe (C# WPF, .NET Framework 4.8)
 
 | Versi | Tanggal | Perubahan |
 |-------|---------|-----------|
+| **1.4.0** | 2026-12-07 | Badge status tidak lagi meloncat 34 px saat tunnel aktif; notifikasi "✓ URL disalin ke clipboard" tampil di baris subjudul (tanpa menggeser layout) |
 | **1.3.0** | 2026-12-06 | Window compact 360×448, Viewbox auto-scaling, GitHub Actions CI/CD |
 | **1.2.0** | 2026-12-06 | Kompresi LZMA (`LzmaDecoder.cs` + `cloudflared.exe.lzma`) → ~13,25 MB |
 | **1.1.0** | 2026-12-06 | Migrasi ke C# WPF (.NET 4.8), UI dark-navy futuristik, `PerMonitorV2` HiDPI |
