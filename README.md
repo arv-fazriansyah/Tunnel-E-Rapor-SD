@@ -31,8 +31,7 @@ Caranya cukup satu klik. Aplikasi ini menyiapkan semuanya, menampilkan satu link
 ## Cara Install (3 langkah)
 
 1. **Unduh** file `Tunnel E-Rapor SD.exe` dari halaman [Releases](https://github.com/arv-fazriansyah/Tunnel-E-Rapor-SD/releases).
-2. **Simpan** file itu di folder E-Rapor SD, satu tempat dengan folder aplikasinya.
-   *(Disimpan di folder lain juga boleh — aplikasi akan mencari sendiri.)*
+2. **Simpan** file tersebut.
 3. **Klik dua kali** file tersebut untuk membuka.
 
 Jika Windows menampilkan peringatan, pilih **More info** → **Run anyway**. Tidak ada proses pemasangan lain dan tidak ada aplikasi tambahan yang perlu dipasang.
